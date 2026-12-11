@@ -1,0 +1,41 @@
+const Point = record (x: int, y: int = 0);
+
+const Path = record (start: Point, end: Point, label: string) implements Measured (
+    export const length_squared = func() -> int {
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        return dx * dx + dy * dy;
+    };
+);
+
+let Measured = interface (
+    export let length_squared = func() -> int;
+);
+
+const Mover = record (let x: float64, let y: float64) (
+    export mut const translate = func(dx: float64) {
+        x += dx;
+    };
+);
+
+const make = func(x: int, y: int) -> record (x: int, y: int) => record { y: y, x: x };
+
+const shift = func(p: record (y: int, x: int)) -> int => p.x + p.y;
+
+const copies = func() -> int {
+    let p = make(1, 2);
+    let q = with(p) { x: 10 };
+    let origin = Point(0, 0);
+    let moved = with(origin) { y: 5 };
+    return shift(q) + moved.y;
+};
+
+const nudge = func(m: &Mover) {
+    m.x = 1.0;
+};
+
+const use_nudge = func() {
+    let m = Mover(0.0, 0.0);
+    m.translate(2.0);
+    nudge(&m);
+};

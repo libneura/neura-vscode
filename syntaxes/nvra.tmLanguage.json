@@ -23,7 +23,7 @@
     },
     {
       "name": "entity.name.function.nvra",
-      "match": "(?<![\\w-])(?:transferable-layouts|allocate-collection|region-collection|repeat-collection|allocate-object|write-component|append-element|construct-text|move-to-region|read-component|release-region|remove-element|text-from-utf8|native-library|region-object|region-repeat|write-element|native-symbol|enter-region|message-trap|read-element|read-version|write-global|concat-text|free-object|read-global|read-length|scalar-text|write-field|class-cast|class-hash|class-text|hook-enter|hook-leave|read-field|text-equal|text-slice|source-map|class-is|read-tag)(?![\\w-])"
+      "match": "(?<![\\w-])(?:retain-object-storage|retain-cell-storage|register-soft-cell|transferable-layouts|append-run|kernel|allocate-collection|region-collection|repeat-collection|allocate-object|write-component|append-element|construct-text|move-to-region|read-component|release-region|remove-element|text-from-utf8|native-library|region-object|region-repeat|write-element|native-symbol|enter-region|message-trap|read-element|read-version|write-global|concat-text|free-object|read-global|read-length|scalar-text|write-field|class-cast|class-hash|class-text|hook-enter|hook-leave|read-field|text-equal|text-slice|source-map|class-is|read-tag)(?![\\w-])"
     },
     {
       "name": "string.quoted.double.nvra",

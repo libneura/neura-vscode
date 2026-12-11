@@ -13,7 +13,19 @@
       "include": "#strings"
     },
     {
+      "include": "#byte-literals"
+    },
+    {
       "include": "#tags"
+    },
+    {
+      "include": "#imports"
+    },
+    {
+      "include": "#laws"
+    },
+    {
+      "include": "#class-header"
     },
     {
       "include": "#islands"
@@ -35,6 +47,12 @@
     },
     {
       "include": "#contextual"
+    },
+    {
+      "include": "#as-is-type"
+    },
+    {
+      "include": "#return-type"
     },
     {
       "include": "#expression-keywords"
@@ -155,16 +173,26 @@
     "numbers": {
       "patterns": [
         {
-          "name": "invalid.illegal.numeric.neura",
-          "match": "\\b(?>\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)[A-Za-z_]\\w*\\b"
-        },
-        {
           "name": "constant.numeric.float.neura",
-          "match": "\\b(?:\\d+\\.\\d+(?:[eE][+-]?\\d+)?|\\d+[eE][+-]?\\d+)\\b"
+          "match": "(?<![\\w'])(?:\\d+(?:'\\d+)*\\.\\d+(?:'\\d+)*(?:[eE][+-]?\\d+(?:'\\d+)*)?|\\d+(?:'\\d+)*[eE][+-]?\\d+(?:'\\d+)*)((?:[su](?:8|16|32|64)|f(?:16|32|64)|bf16))?(?![\\w'])",
+          "captures": {
+            "1": {
+              "name": "storage.type.numeric.suffix.neura"
+            }
+          }
         },
         {
           "name": "constant.numeric.integer.decimal.neura",
-          "match": "\\b\\d+\\b"
+          "match": "(?<![\\w'])\\d+(?:'\\d+)*((?:[su](?:8|16|32|64)|f(?:16|32|64)|bf16))?(?![\\w'])",
+          "captures": {
+            "1": {
+              "name": "storage.type.numeric.suffix.neura"
+            }
+          }
+        },
+        {
+          "name": "invalid.illegal.numeric.neura",
+          "match": "(?<![\\w'.])\\d[\\w']*"
         }
       ]
     },
@@ -179,7 +207,7 @@
           "begin": "(#)(\\[)",
           "beginCaptures": {
             "1": {
-              "name": "punctuation.definition.annotation.neura"
+              "name": "punctuation.definition.annotation.neura invalid.deprecated.sigil.neura"
             },
             "2": {
               "name": "punctuation.section.annotation.begin.neura"
@@ -210,6 +238,101 @@
           "match": "(#)([A-Za-z_][A-Za-z_0-9]*)",
           "captures": {
             "1": {
+              "name": "punctuation.definition.annotation.neura invalid.deprecated.sigil.neura"
+            },
+            "2": {
+              "name": "entity.name.tag.neura"
+            }
+          }
+        },
+        {
+          "name": "meta.annotation.group.neura",
+          "begin": "(?:^|(?<=[(,;{}]))\\s*(\\.)(\\[)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.annotation.neura"
+            },
+            "2": {
+              "name": "punctuation.section.annotation.begin.neura"
+            }
+          },
+          "end": "(\\])|(?=$)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.annotation.end.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tag-arguments"
+            },
+            {
+              "name": "entity.name.tag.neura",
+              "match": "[A-Za-z_][A-Za-z_0-9]*"
+            },
+            {
+              "name": "punctuation.separator.delimiter.neura",
+              "match": ","
+            }
+          ]
+        },
+        {
+          "name": "meta.annotation.neura",
+          "begin": "(?:^|(?<=[(,;{}]))\\s*(\\.)([A-Z][A-Za-z_0-9]*)(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.annotation.neura"
+            },
+            "2": {
+              "name": "entity.name.tag.neura"
+            },
+            "3": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "end": "\\)|(?=$)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tag-arguments"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#numbers"
+            },
+            {
+              "include": "#keywords"
+            },
+            {
+              "match": "\\b([A-Za-z_][A-Za-z_0-9]*)\\s*(:)(?!:)",
+              "captures": {
+                "1": {
+                  "name": "variable.parameter.label.neura"
+                },
+                "2": {
+                  "name": "punctuation.separator.label.neura"
+                }
+              }
+            },
+            {
+              "include": "#members"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        },
+        {
+          "name": "meta.annotation.neura",
+          "match": "(?:^|(?<=[(,;{}]))\\s*(\\.)([A-Z][A-Za-z_0-9]*)",
+          "captures": {
+            "1": {
               "name": "punctuation.definition.annotation.neura"
             },
             "2": {
@@ -222,13 +345,13 @@
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(let|const|last)((?:\\s*\\.\\s*(?:override|static|promote|extensions?))*)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*=\\s*(?:class|record)\\b)",
+          "match": "\\b(let|const|last)((?:\\s*\\.\\s*(?:override|static|promote|extensions?))*)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*=\\s*(?:class|record|singleton)\\b)",
           "captures": {
             "1": {
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "entity.name.type.class.neura"
@@ -242,7 +365,7 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "entity.name.type.interface.neura"
@@ -256,10 +379,24 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "entity.name.type.enum.neura"
+            }
+          }
+        },
+        {
+          "match": "\\b(let|const|last)((?:\\s*\\.\\s*(?:override|static|promote|extensions?))*)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*=\\s*law\\b)",
+          "captures": {
+            "1": {
+              "name": "storage.type.binding.neura"
+            },
+            "2": {
+              "name": "invalid.deprecated.modifier.neura"
+            },
+            "3": {
+              "name": "entity.name.type.law.neura"
             }
           }
         },
@@ -270,7 +407,7 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "entity.name.namespace.neura"
@@ -284,7 +421,7 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "entity.name.function.neura"
@@ -292,18 +429,45 @@
           }
         },
         {
-          "match": "\\b(let|const|last)((?:\\s*\\.\\s*(?:override|static|promote|extensions?))*)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*=\\s*import\\b)",
-          "captures": {
+          "name": "meta.binding.multiple.neura",
+          "begin": "\\b(let|const|last)(?=\\s+(?:_|[A-Za-z_][A-Za-z_0-9]*)\\s*(?:,|:\\s*[A-Za-z_][\\w.]*(?:<[^<>=;]*>)?(?:\\[\\])*\\??\\s*,))",
+          "beginCaptures": {
             "1": {
               "name": "storage.type.binding.neura"
-            },
-            "2": {
-              "name": "storage.modifier.neura"
-            },
-            "3": {
-              "name": "entity.name.namespace.alias.neura"
             }
-          }
+          },
+          "end": "(?=\\s*(?:=(?![=>])|;|\\)|\\bin\\b))",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "name": "meta.binding.type.neura",
+              "begin": "(:)(?!:)",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.separator.type.neura"
+                }
+              },
+              "end": "(?=,|=(?![=>])|;|\\))",
+              "patterns": [
+                {
+                  "include": "#type-expression"
+                }
+              ]
+            },
+            {
+              "name": "variable.language.discard.neura",
+              "match": "\\b_\\b"
+            },
+            {
+              "name": "variable.other.readwrite.declaration.neura",
+              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
         },
         {
           "name": "meta.binding.annotation.neura",
@@ -313,7 +477,7 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "variable.other.readwrite.declaration.neura"
@@ -325,24 +489,7 @@
           "end": "(?=\\s*(?:=|;|\\)|\\bin\\b))",
           "patterns": [
             {
-              "include": "#comments"
-            },
-            {
-              "include": "#type-arguments"
-            },
-            {
-              "include": "#primitives"
-            },
-            {
-              "name": "entity.name.type.neura",
-              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
-            },
-            {
-              "name": "keyword.operator.reference.neura",
-              "match": "&"
-            },
-            {
-              "include": "#punctuation"
+              "include": "#type-expression"
             }
           ]
         },
@@ -353,7 +500,7 @@
               "name": "storage.modifier.readonly.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "variable.other.constant.neura"
@@ -367,7 +514,7 @@
               "name": "storage.type.binding.neura"
             },
             "2": {
-              "name": "storage.modifier.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "3": {
               "name": "variable.other.readwrite.declaration.neura"
@@ -435,7 +582,7 @@
     },
     "type-arguments": {
       "name": "meta.generic.arguments.neura",
-      "begin": "(?<=[A-Za-z_0-9>])(<)(?=\\s*[A-Za-z_])(?=[^;{}\\n]*>)",
+      "begin": "(?<=[A-Za-z_0-9>])(<)(?=\\s*(?:[A-Za-z_]|&|\\(\\s*[A-Za-z_(&][^;{}\\n]*[,)]))(?=[^;{}\\n]*>)",
       "beginCaptures": {
         "1": {
           "name": "punctuation.definition.typearguments.begin.neura"
@@ -449,28 +596,31 @@
       },
       "patterns": [
         {
-          "include": "#comments"
-        },
-        {
-          "include": "#type-arguments"
-        },
-        {
-          "include": "#primitives"
-        },
-        {
-          "name": "entity.name.type.argument.neura",
-          "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
-        },
-        {
-          "name": "punctuation.separator.typearguments.neura",
-          "match": "[,.:\\[\\]]"
+          "include": "#type-arguments-body"
         }
       ]
     },
     "accessors": {
       "patterns": [
         {
-          "match": "(\\|)\\s*(get|set)(?:(\\.)(virtual|override))?\\s*([:;])",
+          "match": "(\\|)\\s*(?:(virtual|override)\\s+)?(get|set)\\s*([:;])",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.accessor.neura"
+            },
+            "2": {
+              "name": "storage.modifier.accessor.neura"
+            },
+            "3": {
+              "name": "entity.name.function.accessor.neura"
+            },
+            "4": {
+              "name": "punctuation.separator.accessor.neura"
+            }
+          }
+        },
+        {
+          "match": "(\\|)\\s*(get|set)(\\.)(virtual|override)\\s*([:;])",
           "captures": {
             "1": {
               "name": "punctuation.separator.accessor.neura"
@@ -482,7 +632,7 @@
               "name": "punctuation.accessor.neura"
             },
             "4": {
-              "name": "storage.modifier.accessor.neura"
+              "name": "invalid.deprecated.modifier.neura"
             },
             "5": {
               "name": "punctuation.separator.accessor.neura"
@@ -496,7 +646,7 @@
               "name": "keyword.operator.arrow.neura"
             },
             "2": {
-              "name": "keyword.other.constructor-shorthand.neura"
+              "name": "invalid.deprecated.constructor-shorthand.neura"
             }
           }
         }
@@ -504,6 +654,10 @@
     },
     "contextual": {
       "patterns": [
+        {
+          "name": "storage.modifier.neura",
+          "match": "(?<![.\\w])(?:export|static|override|sealed|synchronized|extension|mut|proof)\\b(?=(?:\\s+(?:export|static|override|sealed|synchronized|extension|mut|proof))*\\s+(?:let|const|last)\\b)"
+        },
         {
           "name": "keyword.control.scope.neura",
           "match": "\\b(scope)(?=\\s*(?:\\{|\\(\\s*[A-Za-z_][A-Za-z_0-9]*\\s*\\)\\s*\\{))"
@@ -526,40 +680,30 @@
         },
         {
           "name": "keyword.control.using.neura",
-          "match": "(?<![.\\w])using(?=\\s*\\(\\s*[A-Za-z_][A-Za-z_0-9]*\\s*=(?!=))"
+          "match": "(?<![.\\w])using(?=\\s*\\(\\s*(?:const|let|last)\\s+[A-Za-z_][A-Za-z_0-9]*\\s*=(?!=))"
+        },
+        {
+          "name": "invalid.deprecated.using.neura",
+          "match": "(?<![.\\w])using(?=\\s*\\(\\s*(?!const\\b)[A-Za-z_][A-Za-z_0-9]*\\s*=(?!=))"
         },
         {
           "name": "keyword.control.yield.neura",
           "match": "(?<![.\\w])yield(?=\\s+(?:[A-Za-z_0-9\"\\'$(\\[!\\-]))"
         },
         {
-          "name": "keyword.control.conditional.unless.neura",
-          "match": "(?<=[\\w)\\]\"\\'] )unless(?=\\s+(?:[A-Za-z_0-9\"\\'$(\\[!\\-]))"
-        },
-        {
-          "match": "\\b(match)(\\.)(is)\\b(?=\\s*\\()",
+          "match": "(?<![.\\w])(return)(\\s+)(unless)(?=\\s*\\()",
           "captures": {
             "1": {
               "name": "keyword.control.neura"
-            },
-            "2": {
-              "name": "punctuation.accessor.neura"
             },
             "3": {
-              "name": "keyword.control.neura"
+              "name": "keyword.control.conditional.unless.neura"
             }
           }
         },
         {
-          "match": "\\b(new)\\s+(with)(?=\\s*\\()",
-          "captures": {
-            "1": {
-              "name": "keyword.control.lifecycle.neura"
-            },
-            "2": {
-              "name": "keyword.other.with.neura"
-            }
-          }
+          "name": "invalid.deprecated.unless.neura",
+          "match": "(?<=[\\w)\\]\"\\'] )unless(?=\\s+(?:[A-Za-z_0-9\"\\'$(\\[!\\-]))"
         },
         {
           "match": "(?<![.\\w])(derive)\\s+([A-Za-z_][A-Za-z_0-9]*)(?:(\\.)([A-Za-z_][A-Za-z_0-9]*))?(?=\\s*<)",
@@ -587,14 +731,6 @@
           }
         },
         {
-          "match": "(?:(?<=[=:(,])|(?<=[=:]\\s))\\s*(record)(?=\\s*\\()",
-          "captures": {
-            "1": {
-              "name": "storage.type.record.neura"
-            }
-          }
-        },
-        {
           "match": "(?:(?<=[=(,>])|(?<=\\bnew)|(?<=\\breturn))\\s*(iterator)(?=\\s*[(<])",
           "captures": {
             "1": {
@@ -605,6 +741,74 @@
         {
           "name": "keyword.other.from.neura",
           "match": "(?<=[)>\\s])from(?=\\s*\")"
+        },
+        {
+          "match": "\\b(match)(\\.)(is)\\b(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "keyword.control.neura"
+            },
+            "2": {
+              "name": "punctuation.accessor.neura"
+            },
+            "3": {
+              "name": "invalid.deprecated.match-is.neura"
+            }
+          }
+        },
+        {
+          "match": "\\b(new)(\\s+)(with)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "invalid.deprecated.new.neura"
+            },
+            "3": {
+              "name": "keyword.other.with.neura"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.with.neura",
+          "match": "(?<![.\\w])with(?=\\s*\\()"
+        },
+        {
+          "name": "keyword.control.loop.neura",
+          "match": "(?<![.\\w])loop(?=\\s*\\{)"
+        },
+        {
+          "match": "(?:(?<=[=:(,>{])|(?<=[=:>]\\s)|(?<=\\breturn)|(?<=\\bnew)|^)\\s*(record)(?=\\s*[({])",
+          "captures": {
+            "1": {
+              "name": "storage.type.record.neura"
+            }
+          }
+        },
+        {
+          "name": "meta.pattern.type.neura",
+          "begin": "(?:(?<=[{,])|^)\\s*(_|[a-z][A-Za-z_0-9]*)\\s*(:)(?![:=])(?!\\s*(?:if|func|iterator|new|match|with)\\b)(?=(?:[^;{}()]|\\([^()]*\\))*?(?:=>|\\bif\\b))",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "name": "variable.language.discard.neura",
+                  "match": "(?<![A-Za-z_0-9])_(?![A-Za-z_0-9])"
+                },
+                {
+                  "name": "variable.other.readwrite.declaration.neura",
+                  "match": ".+"
+                }
+              ]
+            },
+            "2": {
+              "name": "punctuation.separator.type.neura"
+            }
+          },
+          "end": "(?=\\bif\\b|=>)",
+          "patterns": [
+            {
+              "include": "#type-expression"
+            }
+          ]
         }
       ]
     },
@@ -624,7 +828,19 @@
         },
         {
           "name": "keyword.operator.word.neura",
-          "match": "\\b(?:as|is|and|or)\\b"
+          "match": "!is\\b"
+        },
+        {
+          "name": "keyword.control.overload.neura",
+          "match": "\\bor\\b(?=\\s+func\\b)"
+        },
+        {
+          "name": "invalid.deprecated.operator.neura",
+          "match": "\\b(?:and|not)\\b|\\bor\\b(?!\\s+func\\b)"
+        },
+        {
+          "name": "keyword.operator.word.neura",
+          "match": "\\b(?:as|is)\\b"
         },
         {
           "name": "keyword.control.lifecycle.neura",
@@ -632,7 +848,7 @@
         },
         {
           "name": "storage.modifier.neura",
-          "match": "\\b(?:export|override|static|promote|implements)\\b"
+          "match": "\\b(?:export|override|static|implements)\\b"
         },
         {
           "name": "storage.type.neura",
@@ -685,6 +901,18 @@
     "operators": {
       "patterns": [
         {
+          "match": "(?:(?<=[(,=])|(?<==>)|(?<=\\breturn))\\s*(&)(?=\\s*[A-Za-z_])",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.reference.neura"
+            }
+          }
+        },
+        {
+          "name": "invalid.deprecated.operator.conditional.neura",
+          "match": "(?<=\\s)\\?(?=\\s)"
+        },
+        {
           "name": "keyword.operator.coalescing.neura",
           "match": "\\?\\?"
         },
@@ -694,7 +922,7 @@
         },
         {
           "name": "keyword.operator.propagation.neura",
-          "match": "(?<=[\\w)\\]])\\?(?=\\s*(?:[;)\\],.]|$))"
+          "match": "(?<=[\\w)\\]}])\\?(?![?.])"
         },
         {
           "name": "keyword.operator.arrow.neura",
@@ -729,8 +957,8 @@
           "match": "<<|>>|[&|^~]"
         },
         {
-          "name": "keyword.operator.conditional.neura",
-          "match": "[?:]"
+          "name": "punctuation.separator.colon.neura",
+          "match": ":"
         }
       ]
     },
@@ -766,7 +994,7 @@
       "patterns": [
         {
           "name": "meta.function.parameters.neura",
-          "begin": "(?:(?<=\\bfunc)|(?<=\\biterator)|(?<=\\bhtml)|(?<=\\brecord))\\s*(\\()(?=\\s*(?:\\)|#|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*:(?!:)|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*\\)\\s*(?:=>|\\{)))",
+          "begin": "(?:(?<=\\bfunc)|(?<=\\biterator)|(?<=\\bhtml)|(?<=\\brecord))\\s*(\\()(?=\\s*(?:\\)|#|\\.[A-Z]|(?:let\\s+)?(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*:(?!:)|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*\\)\\s*(?:=>|\\{)))",
           "beginCaptures": {
             "1": {
               "name": "punctuation.section.parameters.begin.neura"
@@ -781,6 +1009,10 @@
           "patterns": [
             {
               "include": "#comments"
+            },
+            {
+              "name": "storage.type.binding.neura",
+              "match": "\\blet\\b(?=\\s+[A-Za-z_])"
             },
             {
               "include": "#tags"
@@ -833,7 +1065,7 @@
         },
         {
           "name": "meta.function.parameters.neura",
-          "begin": "(?<=>)\\s*(\\()(?=(?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*(?:->|=>|\\{))(?=\\s*(?:\\)|#|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*:(?!:)|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*\\)\\s*(?:=>|\\{)))",
+          "begin": "(?<=>)\\s*(\\()(?=(?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)\\s*(?:->|=>|\\{))(?=\\s*(?:\\)|#|\\.[A-Z]|(?:let\\s+)?(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*:(?!:)|(?:[A-Za-z_][A-Za-z_0-9]*\\s*,\\s*)*[A-Za-z_][A-Za-z_0-9]*\\s*\\)\\s*(?:=>|\\{)))",
           "beginCaptures": {
             "1": {
               "name": "punctuation.section.parameters.begin.neura"
@@ -848,6 +1080,10 @@
           "patterns": [
             {
               "include": "#comments"
+            },
+            {
+              "name": "storage.type.binding.neura",
+              "match": "\\blet\\b(?=\\s+[A-Za-z_])"
             },
             {
               "include": "#tags"
@@ -1149,6 +1385,14 @@
     "type-expression": {
       "patterns": [
         {
+          "name": "invalid.deprecated.suffix.neura",
+          "match": "(?<=[\\w>\\]])\\[list\\]"
+        },
+        {
+          "name": "storage.type.record.neura",
+          "match": "\\brecord\\b(?=\\s*\\()"
+        },
+        {
           "include": "#comments"
         },
         {
@@ -1179,6 +1423,20 @@
             }
           },
           "patterns": [
+            {
+              "include": "#tags"
+            },
+            {
+              "match": "\\b([A-Za-z_][A-Za-z_0-9]*)\\s*(:)(?!:)",
+              "captures": {
+                "1": {
+                  "name": "variable.parameter.neura"
+                },
+                "2": {
+                  "name": "punctuation.separator.type.neura"
+                }
+              }
+            },
             {
               "include": "#type-expression"
             },
@@ -1217,7 +1475,7 @@
     "expression-keywords": {
       "patterns": [
         {
-          "name": "keyword.operator.word.neura",
+          "name": "invalid.deprecated.operator.neura",
           "match": "\\bnot\\b"
         },
         {
@@ -1805,6 +2063,617 @@
               "name": "punctuation.separator.label.neura"
             }
           }
+        }
+      ]
+    },
+    "byte-literals": {
+      "patterns": [
+        {
+          "name": "constant.character.byte.neura",
+          "match": "(?<![A-Za-z_0-9'])b'(?:[\\x20-\\x26\\x28-\\x5B\\x5D-\\x7E]|\\\\(?:[nrt0\\\\'\\\"]|x\\h{2}))'",
+          "captures": {
+            "0": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.neura",
+                  "match": "\\\\(?:[nrt0\\\\'\\\"]|x\\h{2})"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "invalid.illegal.byte.neura",
+          "match": "(?<![A-Za-z_0-9'])b'(?:\\\\.|[^'\\\\\\r\\n])*'?"
+        }
+      ]
+    },
+    "type-arguments-body": {
+      "patterns": [
+        {
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type-arguments-body"
+            }
+          ]
+        },
+        {
+          "name": "invalid.deprecated.suffix.neura",
+          "match": "(?<=[\\w>\\]])\\[list\\]"
+        },
+        {
+          "name": "keyword.operator.reference.neura",
+          "match": "&"
+        },
+        {
+          "name": "keyword.operator.optional.neura",
+          "match": "\\?"
+        },
+        {
+          "name": "storage.type.neura",
+          "match": "\\bfunc\\b"
+        },
+        {
+          "name": "keyword.operator.arrow.neura",
+          "match": "->"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#type-arguments"
+        },
+        {
+          "include": "#primitives"
+        },
+        {
+          "name": "entity.name.type.argument.neura",
+          "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+        },
+        {
+          "name": "punctuation.separator.typearguments.neura",
+          "match": "[,.:\\[\\]]"
+        }
+      ]
+    },
+    "return-type": {
+      "name": "meta.function.return-type.neura",
+      "begin": "(->)\\s*",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.operator.arrow.neura"
+        }
+      },
+      "end": "(?=\\{|=>|;|=(?!=)|,|\\)|\\bimplements\\b|$)",
+      "patterns": [
+        {
+          "include": "#type-expression"
+        }
+      ]
+    },
+    "as-is-type": {
+      "patterns": [
+        {
+          "name": "meta.pattern.is-binding.neura",
+          "begin": "\\b(is)\\s+([A-Za-z_][A-Za-z_0-9]*)\\s*(:)(?![:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.operator.word.neura"
+            },
+            "2": {
+              "name": "variable.other.readwrite.declaration.neura"
+            },
+            "3": {
+              "name": "punctuation.separator.type.neura"
+            }
+          },
+          "end": "(?=\\)|&&|\\|\\||;|,|\\{|=>|\\bif\\b|$)",
+          "patterns": [
+            {
+              "include": "#type-expression"
+            }
+          ]
+        },
+        {
+          "match": "\\b(as|is)(\\s+)(?!(?:not|nil)\\b)([A-Za-z_][A-Za-z_0-9]*(?:\\.[A-Za-z_][A-Za-z_0-9]*)*)(\\?+)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.word.neura"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#primitives"
+                },
+                {
+                  "name": "entity.name.type.neura",
+                  "match": ".+"
+                }
+              ]
+            },
+            "4": {
+              "name": "keyword.operator.optional.neura"
+            }
+          }
+        }
+      ]
+    },
+    "law-keywords": {
+      "patterns": [
+        {
+          "name": "keyword.other.law.neura",
+          "match": "(?:(?<=^)|(?<=[;({}\\s]))(?:for\\??|exists|given|claim|holds|witness|intro|rewrite|reverse|have|calc|split|decide)(?![\\w?])(?=\\s|:|\\{|;|$)"
+        },
+        {
+          "name": "keyword.operator.reflexivity.neura",
+          "match": "\\{==\\}"
+        }
+      ]
+    },
+    "law-inner": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#law-keywords"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#primitives"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#members"
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#law-inner"
+            }
+          ]
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "laws": {
+      "patterns": [
+        {
+          "name": "meta.law.neura",
+          "begin": "(?<![.\\w])(?:(invariant)\\s+)?(law)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.neura"
+            },
+            "2": {
+              "name": "storage.type.law.neura"
+            },
+            "3": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.group.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#law-inner"
+            }
+          ]
+        },
+        {
+          "name": "meta.law.proof.neura",
+          "begin": "(\\|)\\s*(proof)\\s*(:)\\s*(\\{)(?!==\\})",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.separator.accessor.neura"
+            },
+            "2": {
+              "name": "storage.modifier.neura"
+            },
+            "3": {
+              "name": "punctuation.separator.accessor.neura"
+            },
+            "4": {
+              "name": "punctuation.section.block.neura"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.block.neura"
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\{(?!==\\})",
+              "end": "\\}",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#law-inner"
+                }
+              ]
+            },
+            {
+              "include": "#law-inner"
+            }
+          ]
+        },
+        {
+          "name": "meta.law.proof.neura",
+          "begin": "(?<![.\\w])(proof)(\\s+)(let|const)(\\s+)([A-Za-z_][A-Za-z_0-9]*)\\s*(:)\\s*(\\{)(?!==\\})",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.neura"
+            },
+            "3": {
+              "name": "storage.type.binding.neura"
+            },
+            "5": {
+              "name": "entity.name.type.law.neura"
+            },
+            "6": {
+              "name": "punctuation.separator.type.neura"
+            },
+            "7": {
+              "name": "punctuation.section.block.neura"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.block.neura"
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\{(?!==\\})",
+              "end": "\\}",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#law-inner"
+                }
+              ]
+            },
+            {
+              "include": "#law-inner"
+            }
+          ]
+        },
+        {
+          "match": "(?<![.\\w])(proof)(\\s+)(let|const)(\\s+)([A-Za-z_][A-Za-z_0-9]*)\\s*(:)\\s*(\\{==\\})",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.neura"
+            },
+            "3": {
+              "name": "storage.type.binding.neura"
+            },
+            "5": {
+              "name": "entity.name.type.law.neura"
+            },
+            "6": {
+              "name": "punctuation.separator.type.neura"
+            },
+            "7": {
+              "name": "keyword.operator.reflexivity.neura"
+            }
+          }
+        },
+        {
+          "match": "(\\|)\\s*(proof)\\s*(:)\\s*(\\{==\\})",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.accessor.neura"
+            },
+            "2": {
+              "name": "storage.modifier.neura"
+            },
+            "3": {
+              "name": "punctuation.separator.accessor.neura"
+            },
+            "4": {
+              "name": "keyword.operator.reflexivity.neura"
+            }
+          }
+        }
+      ]
+    },
+    "imports": {
+      "patterns": [
+        {
+          "match": "(?<![.\\w])(import)(:)",
+          "captures": {
+            "1": {
+              "name": "storage.type.neura"
+            },
+            "2": {
+              "name": "invalid.deprecated.import.neura"
+            }
+          }
+        },
+        {
+          "name": "meta.import.neura",
+          "begin": "(?<![.\\w])(import)\\b(?!\\s*:)(?=\\s*[A-Za-z_*{\"])",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.neura"
+            }
+          },
+          "end": "(?=;)|(?=^\\s*(?:let|const|last|export|import)\\b)",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "match": "\\b(c)(?=\\s*\\()",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.import.c.neura"
+                }
+              }
+            },
+            {
+              "name": "keyword.operator.word.neura",
+              "match": "\\bas\\b"
+            },
+            {
+              "name": "keyword.other.from.neura",
+              "match": "\\bfrom\\b"
+            },
+            {
+              "name": "keyword.other.import.extensions.neura",
+              "match": "\\bextensions\\b(?=\\s+from\\b)"
+            },
+            {
+              "name": "keyword.operator.wildcard.neura",
+              "match": "\\*"
+            },
+            {
+              "match": "(?<=\\bas)\\s+([A-Za-z_][A-Za-z_0-9]*)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.namespace.alias.neura"
+                }
+              }
+            },
+            {
+              "name": "meta.import.names.neura",
+              "begin": "\\{",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "end": "\\}",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.block.neura"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#comments"
+                },
+                {
+                  "name": "keyword.operator.word.neura",
+                  "match": "\\bas\\b"
+                },
+                {
+                  "match": "(?<=\\bas)\\s+([A-Za-z_][A-Za-z_0-9]*)",
+                  "captures": {
+                    "1": {
+                      "name": "entity.name.namespace.alias.neura"
+                    }
+                  }
+                },
+                {
+                  "name": "variable.other.readwrite.neura",
+                  "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+                },
+                {
+                  "include": "#punctuation"
+                }
+              ]
+            },
+            {
+              "name": "entity.name.namespace.neura",
+              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        }
+      ]
+    },
+    "class-header": {
+      "patterns": [
+        {
+          "name": "meta.class.header.neura",
+          "begin": "(?<=\\bclass)\\s*(?:<[^;{}\\n]*>\\s*)?(\\()(?![^()]*;)(?=\\s*(?:\\.[A-Z]\\w*(?:\\([^)]*\\))?\\s*)*(?:(?:export|let)\\s+)*[A-Za-z_][A-Za-z_0-9]*\\s*:(?!:))",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.parameters.begin.neura"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parameters.end.neura"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "name": "meta.parameter.type.neura",
+              "begin": ":(?!:)",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.separator.type.neura"
+                }
+              },
+              "end": "(?=[,)=])",
+              "patterns": [
+                {
+                  "include": "#type-expression"
+                }
+              ]
+            },
+            {
+              "name": "meta.parameter.default.neura",
+              "begin": "=(?![=>])",
+              "beginCaptures": {
+                "0": {
+                  "name": "keyword.operator.assignment.default.neura"
+                }
+              },
+              "end": "(?=[,)])",
+              "patterns": [
+                {
+                  "include": "#default-group"
+                },
+                {
+                  "include": "#hole-expression"
+                }
+              ]
+            },
+            {
+              "name": "storage.modifier.neura",
+              "match": "\\bexport\\b"
+            },
+            {
+              "name": "storage.type.binding.neura",
+              "match": "\\blet\\b"
+            },
+            {
+              "name": "variable.parameter.neura",
+              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        },
+        {
+          "match": "\\b(class|module)(\\s*)(:)(\\s*)([A-Za-z_][A-Za-z_0-9]*(?:\\s*\\.\\s*[A-Za-z_][A-Za-z_0-9]*)*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.neura"
+            },
+            "3": {
+              "name": "punctuation.separator.type.neura"
+            },
+            "5": {
+              "patterns": [
+                {
+                  "name": "punctuation.accessor.neura",
+                  "match": "\\."
+                },
+                {
+                  "name": "entity.name.type.neura",
+                  "match": "[A-Za-z_][A-Za-z_0-9]*"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "meta.implements.neura",
+          "begin": "\\b(implements)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.neura"
+            }
+          },
+          "end": "(?=\\(|\\{|;|=(?!=)|$)",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#type-arguments"
+            },
+            {
+              "name": "punctuation.separator.delimiter.neura",
+              "match": ","
+            },
+            {
+              "name": "punctuation.accessor.neura",
+              "match": "\\."
+            },
+            {
+              "name": "entity.name.type.interface.neura",
+              "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b"
+            }
+          ]
         }
       ]
     }

@@ -1,7 +1,7 @@
 // Neura semantic color gallery. Build, run, or open beside a theme preview.
-let console = import:Std.Io.Console;
-let program = import:Std.Program;
-let test = import:Std.Test;
+import Std.Io.Console as console;
+import Std.Program as program;
+import Std.Test as test;
 
 /// @brief A printable object with a stable label.
 let Renderable = interface (
@@ -20,8 +20,7 @@ let Box = class<T> (
     export let get = func() -> T => value;
 );
 
-#Final
-let Account = class implements Renderable (
+const Account = class implements Renderable (
     export last owner: string;
     export let balance: int64 = 0;
         | get: balance;
@@ -31,40 +30,43 @@ let Account = class implements Renderable (
             }
         };
 
-    export let init = func(name: string) {
+    export const init = func(name: string) {
         owner = name;
     };
 
     /// @brief A human-readable account label with inline `balance`.
     /// @return The owner and balance. See https://kayyo321.github.io/neura/.
-    export let render = func() -> string => owner + ": " + balance.to_string();
+    export const render = func() -> string => owner + ": " + balance.to_string();
 );
 
-let Optional = enum<T> (None, Some(T));
-let Span = enum (Empty, Single(int), Range { start: int, stop: int });
+const Optional = enum<T> (None, Some(T));
+const Span = enum (Empty, Single(int), Range { start: int, stop: int });
 
-#Pure
-let identity = func<T>(value: T) -> T => value;
+.Pure
+const identity = func<T>(value: T) -> T => value;
 
-#NoDiscard
-let read_or_zero = func(value: Optional<int>) -> int {
+.NoDiscard
+const read_or_zero = func(value: Optional<int>) -> int {
     return match (value) {
         Optional.None => 0,
         Optional.Some(number) => number,
     };
 };
 
-let double = func(value: int) -> int => value * 2;
+const double = func(value: int) -> int => value * 2;
 
 // Neura 0.3.0 forms.
 /// @brief An immutable user record.
-#[Final, Since("0.3.0")]
-let User = record (id: int64, name: string);
+.[Since("0.3.0")]
+const User = record (id: int64, name: string);
 
 let Point = class (
     export let x: int = 0;
     export let y: int = 0;
-    export let init = func(x, y: int) => set;
+    export let init = func(x, y: int) {
+        instance.x = x;
+        instance.y = y;
+    };
 );
 
 let Labelled = interface (
@@ -74,38 +76,55 @@ let Labelled = interface (
 
 let Shape = class implements Labelled (
     export let label: string = "shape";
-        | get.virtual: label;
+        | virtual get: label;
 );
 
 let Circle = class:Shape (
-    export let.override label: string;
-        | get.override: "circle of " + label;
+    export override let label: string;
+        | override get: "circle of " + label;
 );
 
-let squares = iterator(count: int32) -> int32 {
+const squares = iterator(count: int32) -> int32 {
     for (let index in 0 ..= count) {
         yield index * index;
     }
 };
 
-let describe = func(value: any, width: int = 4) -> string {
-    return match.is (value) {
+const describe = func(value: any, width: int = 4) -> string {
+    return match (value) {
         text: string => $"text {text:>{width}} ({nameof(User)})",
         _ => "other",
     };
 };
 
-let initial = func(user: User) -> uint8 {
-    defer console.print_line("checked " .. user.name);
-    let renamed = new with(user) { name: "Grace" };
-    if (not (renamed.name !== user.name)) {
+const initial = func(user: User) -> char {
+    defer console.print_line("checked " + user.name);
+    let renamed = with(user) { name: "Grace" };
+    if (!(renamed.name !== user.name)) {
         return 'n';
     }
     return '\x41';
 };
 
+/// 0.3.1 forms: guarded return, loop, byte and character literals, optionals and record patterns.
+const forms = func(name: string?, point: record (x: int, y: int)) -> int {
+    return unless (point.x >= 0) 0;
+    last mark = b'A' as int + 1'000;
+    let total = 0;
+    loop {
+        total += 1;
+        if (total > 2) {
+            break;
+        }
+    }
+    return match (point) {
+        record { x: 0, y } => y + total,
+        record { x, y: _ } => x + mark + (if (name == nil) 0 else 1),
+    };
+};
+
 let Gallery = module:program.Entry (
-    export let.override main = func(args: string[]) -> program.ExitCode {
+    export override let main = func(args: string[]) -> program.ExitCode {
         const Banner = "Neura: pink, blue, and readable code.\n";
         console.print_line(Banner);
         let account: Account = new("Ada");
@@ -114,9 +133,9 @@ let Gallery = module:program.Entry (
         console.print_line(box.get().render());
 
         let count: int = 3;
-        let alias: &int = count;
+        let alias: &int = &count;
         alias += 1;
-        const [label, amount]: [string, int] = ["items", count];
+        const (label, amount): (string, int) = ("items", count);
         last adjusted = identity<int>(amount);
         console.println("{}: {}", label, adjusted);
 
@@ -129,13 +148,13 @@ let Gallery = module:program.Entry (
         console.print_line(status);
 
         // These contextual words are valid ordinary names.
-        let last = 1;
-        let scope = 2;
-        let spawn = 3;
-        let select = 4;
+        let last_ = 1;
+        let scope_ = 2;
+        let spawn_ = 3;
+        let select_ = 4;
         let get = 5;
         let set = 6;
-        let value = last + scope + spawn + select + get + set;
+        let value = last_ + scope_ + spawn_ + select_ + get + set;
         console.print_line(value.to_string());
 
         scope (group) {

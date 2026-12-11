@@ -1,0 +1,25 @@
+let Owner = class ( export let name: string = ""; export let nickname: string? = nil; );
+let Pet = class ( export let owner: Owner? = nil; );
+
+const owner_name = func(pet: Pet?) -> string => pet?.owner?.name ?? "nobody";
+
+const greeting = func(pet: Pet?) -> string? {
+    let name = pet?.owner?.name?;
+    return "hello, " + name;
+};
+
+const layers = func(inner: int??, count: int?) -> int {
+    let flat: int? = inner ?? nil;
+    let plain: int = count ?? 0;
+    let widened: int64? = 5 as int64;
+    let both: List<string?> = new List<string?>();
+    let rendered = pet_text(nil);
+    return plain + if (flat == nil) 0 else 1 + if (widened != nil) 1 else 0;
+};
+
+const pet_text = func(pet: Pet? = nil) -> string => if (pet != nil) "pet" else "none";
+
+const cast = func(value: int32) -> int64? {
+    let number = value as int64?;
+    return number;
+};

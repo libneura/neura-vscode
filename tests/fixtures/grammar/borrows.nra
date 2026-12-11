@@ -1,0 +1,13 @@
+const P = record (let x: int, let y: int);
+
+const swap = func(a: &int, b: &int) {
+    const t = a;
+    a = b;
+    b = t;
+};
+
+const exchange = func() -> P {
+    let p = P(1, 2);
+    swap(&p.x, &p.y);
+    return p;
+};

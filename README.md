@@ -57,7 +57,7 @@ Build-on-save, restart-on-change, test watch, schedule exploration, and virtual 
 
 Choose **Neura Dark**, **Neura Light**, or their **Vivid** variants. Pink/blue accents follow the Neura website with brighter source colors for comfortable contrast. Themes distinguish generics, parameters, mutable/assign-once bindings, classes/interfaces/enums, tags, constructors/destructors, storage, accessors, and documentation. Every semantic category is customizable and falls back to standard VS Code token types.
 
-The grammar covers the Neura 0.3.0 language, including records, generators, `match.is`, optional access, interpolated strings, tag groups, and `html`/`css` forms with embedded HTML and CSS. See [the semantic token gallery](examples/token-gallery.nra) and [highlighting guide](docs/highlighting.md). Normal source-text colors are tested for 4.5:1 contrast. Existing themes and fonts remain selected unless you change them.
+The grammar covers the Neura 0.3.1 language, including records, class headers, generators, `match` patterns, optional access, interpolated strings, tag groups, and `html`/`css` forms with embedded HTML and CSS. See [the semantic token gallery](examples/token-gallery.nra) and [highlighting guide](docs/highlighting.md). Normal source-text colors are tested for 4.5:1 contrast. Existing themes and fonts remain selected unless you change them.
 
 ## Tooling commands and limitations
 

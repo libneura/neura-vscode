@@ -1,0 +1,56 @@
+let Named = interface (
+    let name = func -> string;
+);
+
+export let Session = class (export id: int64, let user: string = "guest") implements Named (
+    export let name = func -> string => user;
+);
+
+let Point = class (export x: int, export y: int);
+
+let Base = class (
+    export let label: string = "";
+        | virtual get: label;
+);
+
+let Derived = class : Base (
+    export last x: int;
+
+    .Experimental
+    export let init = func(x: int) {
+        super.init();
+        instance.x = x;
+    };
+
+    export override let label: string;
+        | override get: label;
+);
+
+let Account = class (
+    export last owner: string;
+
+    export const init = func(name: string) {
+        owner = name;
+    };
+
+    .Unit("cents")
+    export let balance: int64 = 0;
+        | get: balance;
+        | set: balance = value;
+);
+
+export const counter = singleton (
+    export let hits: int = 0;
+);
+
+let Both = class (export a: int) implements Named, Other (
+    export let name = func -> string => "both";
+);
+
+let Other = interface ();
+
+const use_all = func() {
+    let s: Session = new Session(7);
+    let origin = new Point(0, 0);
+    let both: Both = new Both(1);
+};

@@ -1,0 +1,3 @@
+import c("stdlib.h") as clib;
+
+const unused = func() {};

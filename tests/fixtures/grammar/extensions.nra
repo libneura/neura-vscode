@@ -1,0 +1,5 @@
+import Words;
+import extensions from Words;
+
+const loud = "ready".shout();
+const explicit = Words.shout("ready", marks: 2);

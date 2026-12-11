@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tokenize every .nra file under the given directories with the Neura grammar and report
 // lines where tokenization is left in a bogus state:
-//   - a top-level declaration line (column 0: let, const, last, export, #) that starts inside an open rule;
+//   - a top-level declaration line (column 0: let, const, last, export, a .Tag) that starts inside an open rule;
 //   - a line that starts inside a string or comment opened on an earlier line;
 //   - an open rule (unbalanced begin/end) at the end of the file;
 //   - an invalid.illegal scope.
@@ -45,7 +45,7 @@ function check(grammar, text) {
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     const depth = state === textmate.INITIAL ? 1 : state.depth;
-    if (depth > 1 && /^(?:let|const|last|export)\b|^#/.test(line)) {
+    if (depth > 1 && /^(?:let|const|last|export)\b|^\.[A-Z\[]/.test(line)) {
       problems.push({ line: index + 1, kind: 'declaration-inside-rule', detail: `rule depth ${depth}` });
     }
     const result = grammar.tokenizeLine(line, state, 1000);

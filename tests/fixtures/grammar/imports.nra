@@ -1,0 +1,10 @@
+import Std.Io.Console;
+import Std.Time.Clock as clock;
+import Std.Time.Duration as _;
+import * from Std.Time.Duration;
+import { of_seconds as seconds } from Std.Time.Duration;
+
+const timeout: Duration = seconds(30);
+const show = func() {
+    Console.print_line("ready");
+};

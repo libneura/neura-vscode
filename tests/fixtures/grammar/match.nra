@@ -1,0 +1,56 @@
+let Shape = class ( export let sides: int = 0; );
+let Circle = class : Shape ( export let radius: int = 1; );
+const Light = enum (Red, Yellow, Green);
+const Tree = enum (Leaf(int), Node(Tree, Tree));
+const Point = record (x: int, y: int);
+
+const leftmost = func(tree: Tree) -> int => match (tree) {
+    Tree.Leaf(value) => value,
+    Tree.Node(Tree.Leaf(value), _) if value >= 0 => value,
+    Tree.Node(left, _) => leftmost(left),
+};
+
+const pair = func(a: Light, b: Light) -> int => match (a, b) {
+    (Light.Red, _) => 1,
+    (_, Light.Red) => 2,
+    _ => 3,
+};
+
+const size = func(shape: Shape?) -> int => match (shape) {
+    nil => 0,
+    circle: Circle if circle.radius > 4 => 2,
+    Circle => 1,
+    other: Shape => other.sides,
+};
+
+const origin = func(point: Point) -> bool => match (point) {
+    Point { x: 0, y: 0 } => true,
+    Point(_, _) => false,
+};
+
+const named = func(p: record (x: int, y: int)) -> int => match (p) {
+    record { x: 0, y } => y,
+    record { x, y: _ } => x,
+};
+
+const literal = func(value: int, text: string) -> int => match (text) {
+    "stop" => 0,
+    _ => match (value) {
+        -1 => 1,
+        7 => 2,
+        _ => 3,
+    },
+};
+
+const kinds = func(value: any) -> string => match (value) {
+    n: int32 => "int",
+    _: string => "text",
+    _ => "other",
+};
+
+const tests = func(shape: Shape, held: any) -> bool {
+    if (shape is circle: Circle && circle.radius > 1) {
+        return true;
+    }
+    return shape !is Circle && held is int32;
+};
