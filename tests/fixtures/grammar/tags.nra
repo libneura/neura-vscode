@@ -1,0 +1,44 @@
+let Shapes = module (
+    .Deprecated(as_of: "0.2.0", use_instead: area, reason: "it rounds the result")
+    export let rough_area = func(width: int32) -> int32 {
+        return width * width;
+    };
+
+    .[Inline(always: true), Since("0.2.0")]
+    export let area = func(width: int32) -> int32 {
+        return width * width;
+    };
+
+    .Internal
+    export let cache_size: int32 = 64;
+
+    .Pure
+    export let timed = func(.Unit("ms") timeout: int64) -> int64 => timeout;
+);
+
+.Immutable
+const Flag = class ( export last enabled: bool = true; );
+
+.NotThreadSafe
+let Shared = class (
+    .Note("set once by the constructor")
+    export last label: string;
+
+    export let init = func(text: string) -> void {
+        label = text;
+    };
+);
+
+const Mode = enum (
+    .Likely Ready,
+    Idle,
+);
+
+.ThreadSafe
+synchronized let Monitor = class (
+    let count: int = 0;
+    export let add = func -> int {
+        count = count + 1;
+        return count;
+    };
+);

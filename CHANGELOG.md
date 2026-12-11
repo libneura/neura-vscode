@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Language (Neura 0.3.1):** the Neura grammar follows the 0.3.1 syntax. New: class and record headers, `implements`, `mut`, `sealed`, `synchronized`, `override let` and `| virtual get:` accessors, anonymous records, `with(...)` copies, multiple declaration and assignment, `match` type, record and `nil` patterns, `is` bindings and `!is`, `T?`/`T??`, `List<T>`, `&T`/`&place`, byte literals, digit separators and numeric suffixes, `===`/`!==`, `loop`, `return unless (guard) value;`, `import` statements (`as`, `from`, braces, `extensions`, `c(...)`), `law`/`proof`/`invariant`, and `.Tag`/`.[...]` tags. Retired spellings (`match.is`, `new with`, `=> set`, dotted modifiers, `import:`, `T[list]`, `?:`, `not`/`and`/`or` operators, trailing `unless`, `using (x = v)`, `#` tags) are scoped `invalid.deprecated.*`. The NeuraIR and NVR assembly grammars gain the pointer-storage and soft-cell operations and `append-run` and `kernel`, and NeuraIR drops the retired hook operations. Snippets, `examples/token-gallery.nra` and the highlighting guide use the 0.3.1 forms. Grammar tests assert scopes on 20 fixture files under `tests/fixtures/grammar`.
+
 ## 0.3.0
 
 The extension's version now follows the Neura language release it is built for. This release works with the **Neura 0.3.0 SDK**; see [Get started](docs/GETTING-STARTED.md).

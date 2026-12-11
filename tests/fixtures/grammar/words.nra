@@ -1,0 +1,5 @@
+let Words = module (
+    export extension const shout = func(text: string, marks: int = 1) -> string {
+        return text + "!";
+    };
+);

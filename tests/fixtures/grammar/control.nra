@@ -1,0 +1,87 @@
+import Std.Collections.Sequence as sequence;
+import Std.Fs.File as files;
+import Std.Fs.Path as paths;
+import Std.Io.Console as console;
+import * from Std.Core.Result;
+
+const label = func(name: string) -> string {
+    return unless (name == "") name;
+    return "anonymous";
+};
+
+const done = func(finished: bool) {
+    return unless (!finished);
+    return;
+};
+
+const sign = func(x: int) -> string {
+    return if (x > 0) "Positive"
+    else if (x == 0) "Zero"
+    else "Negative";
+};
+
+const larger = func(a: int32, b: int32) -> int32 => if (a > b) a else b;
+
+const spin = func(limit: int) -> int {
+    let n = 0;
+    loop {
+        n += 1;
+        if (n > limit) {
+            break;
+        }
+    }
+    do {
+        n -= 1;
+    } while (n > 0);
+    for (let i, j = 0, limit; i < j; i, j = i + 1, j - 1) {
+        n += i;
+    }
+    for (let i in 0 ..= limit : 2) {
+        n += i;
+    }
+    for (;;) {
+        break;
+    }
+    return n;
+};
+
+const User = record (id: int64, name: string, active: bool);
+
+const rename = func(user: User) -> User => with(user) { name: "Grace" };
+
+const reflect = func(value: int, user: User) -> string {
+    last kind = typeof(value).name;
+    last field = nameof(User.name);
+    return kind + field + typeof(user).name;
+};
+
+const squares = iterator(count: int) -> int {
+    for (let index = 0; index < count; index++) {
+        yield index * index;
+    }
+};
+
+const counting_from = func(base: int) -> func() -> sequence.Sequence<int> {
+    return new iterator() -> int {
+        yield base;
+        yield base + 1;
+    };
+};
+
+let Audit = class (
+    export let end_section = func(name: string) -> void {
+        console.print_line("end " + name);
+    };
+);
+
+const import_items = func(audit: Audit, count: int) -> int {
+    defer audit.end_section("import");
+    return count;
+};
+
+const first_bytes = func(path: paths.Path) -> Result<int> {
+    using (const source = files.open(path, files.OpenMode.Read)?) {
+        let data = source.read(16)?;
+        return Result<int>.Ok(data.length);
+    }
+};

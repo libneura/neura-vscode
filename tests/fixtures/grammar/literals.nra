@@ -1,0 +1,23 @@
+const letters = func() -> int {
+    let c = 'A';
+    let escaped = ['\n', '\'', '\x7F', '\u{E9}'];
+    let b = b'A';
+    let bytes = [b'\n', b'\x41', b'\'', b'"', b'\\'];
+    let shifted = (b + 1) + bytes[0];
+    let message = "a\n\t\"\\ \0\r\' \x41 \u{1F600} {value}";
+    let big = 120'000'000;
+    let sized = 64'000s32 + (100s16 as int32) + (7s8 as int32) + (1u32 as int32);
+    let wide = 1u64 + 255u8 as uint64;
+    let ratio = 13.885f64 + 1f64 + 2.5e-4 + 1'0.5;
+    let half = 1.5bf16 + 2.5bf16;
+    let single = 2f16;
+    return big + sized + escaped.length + message.byte_length + shifted as int;
+};
+
+const report = func(name: string, paid: float64, items: int) -> string {
+    let width = 8;
+    let plain = $"{name}: {items:>4} items, {paid:.2f} paid, {{braces}}";
+    let nested = $"[{"right":>{width}}] {$"nested {width}"}";
+    let choice = $"{if (items > 1) "many" else "one"} {(items + 1)}";
+    return plain + nested + choice;
+};

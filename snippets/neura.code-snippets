@@ -6,11 +6,11 @@
     ],
     "description": "Complete program using Std.Program.Entry.",
     "body": [
-      "let console = import:Std.Io.Console;",
-      "let program = import:Std.Program;",
+      "import Std.Io.Console as console;",
+      "import Std.Program as program;",
       "",
       "let ${1:App} = module:program.Entry (",
-      "    export let.override main = func(args: string[]) -> program.ExitCode {",
+      "    export override let main = func(args: string[]) -> program.ExitCode {",
       "        console.print_line(\"${2:Hello, Neura!}\");",
       "        $0",
       "        return program.ExitCode.Ok;",
@@ -138,7 +138,7 @@
     "prefix": "nra-override",
     "description": "Overriding method.",
     "body": [
-      "export let.override ${1:method_name} = func(${2:args}) -> ${3:void} {",
+      "export override let ${1:method_name} = func(${2:args}) -> ${3:void} {",
       "    $0",
       "};"
     ]
@@ -202,7 +202,7 @@
     "prefix": "nra-import",
     "description": "Explicit qualified module import.",
     "body": [
-      "let ${1:alias} = import:${2:Std.Io.Console};$0"
+      "import ${2:Std.Io.Console} as ${1:alias};$0"
     ]
   },
   "Assign-once binding": {
@@ -224,7 +224,7 @@
     "prefix": "nra-ref",
     "description": "Non-null alias to existing mutable primitive storage.",
     "body": [
-      "let ${1:alias}: &${2:int} = ${3:storage};$0"
+      "let ${1:alias}: &${2:int} = &${3:storage};$0"
     ]
   },
   "For loop": {
@@ -289,7 +289,7 @@
     "prefix": "nra-test-module",
     "description": "Tests follow the exported test_ function convention.",
     "body": [
-      "let test = import:Std.Test;",
+      "import Std.Test as test;",
       "",
       "let ${1:Tests} = module (",
       "    export let test_${2:example} = func() -> void {",
@@ -331,12 +331,14 @@
       "};$0"
     ]
   },
-  "Final class": {
-    "prefix": "nra-final-class",
-    "description": "Class that cannot be subclassed.",
+  "Closed class": {
+    "prefix": [
+      "nra-closed-class",
+      "nra-final-class"
+    ],
+    "description": "Closed class: a const class cannot be extended.",
     "body": [
-      "#Final",
-      "let ${1:ClassName} = class (",
+      "const ${1:ClassName} = class (",
       "    $0",
       ");"
     ]
@@ -345,7 +347,7 @@
     "prefix": "nra-nodiscard",
     "description": "Function whose result should be used.",
     "body": [
-      "#NoDiscard",
+      ".NoDiscard",
       "let ${1:calculate} = func(${2:args}) -> ${3:int} {",
       "    return ${4:0};",
       "};$0"
@@ -355,7 +357,7 @@
     "prefix": "nra-pure",
     "description": "Compiler-checked pure function.",
     "body": [
-      "#Pure",
+      ".Pure",
       "let ${1:double} = func(${2:value}: int) -> int => ${2:value} * 2;$0"
     ]
   },
@@ -369,16 +371,19 @@
   "Copy with changes": {
     "prefix": "nra-with",
     "body": [
-      "new with(${1:source}) { ${2:name}: ${3:value} }$0"
+      "with(${1:source}) { ${2:name}: ${3:value} }$0"
     ],
     "description": "Copy construction of a record with replaced fields."
   },
-  "Constructor shorthand": {
-    "prefix": "nra-init-set",
-    "body": [
-      "export let init = func(${1:x}, ${2:y}: ${3:int}) => set;$0"
+  "Class header": {
+    "prefix": [
+      "nra-class-header",
+      "nra-init-set"
     ],
-    "description": "A constructor that stores each parameter in the field of the same name."
+    "body": [
+      "let ${1:Point} = class (export ${2:x}: ${3:int}, export ${4:y}: ${3:int});$0"
+    ],
+    "description": "Class with a header: its components are its fields and its constructor's parameters."
   },
   "Function with defaults": {
     "prefix": "nra-func-default",
@@ -410,14 +415,17 @@
     "description": "A for-each over a range literal, counted without building the range."
   },
   "Match on type": {
-    "prefix": "nra-match-is",
+    "prefix": [
+      "nra-match-type",
+      "nra-match-is"
+    ],
     "body": [
-      "match.is (${1:value}) {",
+      "match (${1:value}) {",
       "    ${2:text}: ${3:string} => ${4:0},",
       "    _ => ${5:1},",
       "}"
     ],
-    "description": "Select an arm by the type of the subject's value."
+    "description": "Match with a type pattern that binds the value."
   },
   "Defer": {
     "prefix": "nra-defer",
@@ -429,7 +437,7 @@
   "Using": {
     "prefix": "nra-using",
     "body": [
-      "using (${1:file} = ${2:files.open(path, files.OpenMode.Read)?}) {",
+      "using (const ${1:file} = ${2:files.open(path, files.OpenMode.Read)?}) {",
       "    $0",
       "}"
     ],
@@ -445,8 +453,8 @@
   "Extension function": {
     "prefix": "nra-extension",
     "body": [
-      "export let.extension ${1:shout} = func(${2:text}: ${3:string}) -> ${3:string} {",
-      "    return ${2:text} .. \"!\";",
+      "export extension const ${1:shout} = func(${2:text}: ${3:string}) -> ${3:string} {",
+      "    return ${2:text} + \"!\";",
       "};$0"
     ],
     "description": "An extension function, callable as a member where its module is enabled."
@@ -454,7 +462,7 @@
   "Enable extensions": {
     "prefix": "nra-extensions",
     "body": [
-      "let.extensions ${1:text} = import:${2:TextExtensions};$0"
+      "import extensions from ${1:TextExtensions};$0"
     ],
     "description": "Enable a module's extension functions in this file."
   },
@@ -471,15 +479,15 @@
     "prefix": "nra-virtual-property",
     "body": [
       "export let ${1:label}: ${2:string} = ${3:\"\"};",
-      "    | get.virtual: ${1:label};$0"
+      "    | virtual get: ${1:label};$0"
     ],
     "description": "A property whose getter subclasses may override with let.override."
   },
   "Property override": {
     "prefix": "nra-override-property",
     "body": [
-      "export let.override ${1:label}: ${2:string};",
-      "    | get.override: ${3:\"prefix \" + ${1:label}};$0"
+      "export override let ${1:label}: ${2:string};",
+      "    | override get: ${3:\"prefix \" + ${1:label}};$0"
     ],
     "description": "Override a base's virtual accessor."
   },
@@ -511,7 +519,7 @@
   "Tag group": {
     "prefix": "nra-tags",
     "body": [
-      "#[${1:Final}, ${2:Since(\"0.3.0\")}]$0"
+      ".[${1:Inline}, ${2:Since(\"0.3.1\")}]$0"
     ],
     "description": "Several tags on one line."
   },
@@ -532,5 +540,62 @@
       "};$0"
     ],
     "description": "A css form: a stylesheet constant."
+  },
+  "Loop": {
+    "prefix": "nra-loop",
+    "description": "Repeat until break, return or a trap.",
+    "body": [
+      "loop {",
+      "    $0",
+      "}"
+    ]
+  },
+  "Guarded return": {
+    "prefix": "nra-return-unless",
+    "description": "Return the value unless the guard holds.",
+    "body": [
+      "return unless (${1:guard}) ${2:value};$0"
+    ]
+  },
+  "Anonymous record": {
+    "prefix": "nra-record-anonymous",
+    "description": "Anonymous record type and value.",
+    "body": [
+      "let ${1:point}: record (x: ${2:int}, y: ${2:int}) = record { x: ${3:1}, y: ${4:2} };$0"
+    ]
+  },
+  "Import selected names": {
+    "prefix": "nra-import-from",
+    "description": "Promote listed exports of a module.",
+    "body": [
+      "import { ${2:Duration}, ${3:of_seconds} as ${4:seconds} } from ${1:Std.Time.Duration};$0"
+    ]
+  },
+  "Optional access": {
+    "prefix": "nra-optional",
+    "description": "Optional chaining with a default.",
+    "body": [
+      "${1:pet}?.${2:owner}?.${3:name} ?? ${4:\"nobody\"}$0"
+    ]
+  },
+  "Law": {
+    "prefix": "nra-law",
+    "description": "A law with a proof, as written in a module.",
+    "body": [
+      ".Pure",
+      "export let ${1:Reflexive} = law (",
+      "    claim: { ${2:true} == ${2:true} : bool };",
+      ");",
+      "    | proof: {==};$0"
+    ]
+  },
+  "Mutating record method": {
+    "prefix": "nra-mut-method",
+    "description": "Record method that writes through the caller's place.",
+    "body": [
+      "export mut const ${1:translate} = func(${2:dx}: ${3:float64}) {",
+      "    ${4:x} += ${2:dx};",
+      "};$0"
+    ]
   }
 }

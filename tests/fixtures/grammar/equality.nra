@@ -1,0 +1,12 @@
+let Point = class (export x: int, export y: int);
+const Pair = record (a: int, b: string);
+
+const compare = func(left: Point, right: Point, name: string?) -> bool {
+    const same = left === right;
+    const different = left !== right;
+    const present = name != nil && left !== right;
+    const absent = name == nil || left === right;
+    return same && !different || present && !absent;
+};
+
+const values = func(p: Pair, q: Pair, x: int, y: int) -> bool => p == q || p != q || x == y || x != y || x <= y;

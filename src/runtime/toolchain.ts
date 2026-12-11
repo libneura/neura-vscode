@@ -105,8 +105,8 @@ export class Toolchains implements vscode.Disposable {
             'Release version (leave empty for the latest stable release). Installs under your home directory without sudo.',
             value: '', validateInput: value => !value || /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(value) ? undefined : 'Use a version such as 0.3.0 or 0.3.1-rc.1.' });
         if (version === undefined) { return; }
-        const url = version ? `https://github.com/Kayyo321/neura/releases/download/v${version}/install.sh`
-            : 'https://github.com/Kayyo321/neura/releases/latest/download/install.sh';
+        const url = version ? `https://github.com/libneura/neura/releases/download/v${version}/install.sh`
+            : 'https://github.com/libneura/neura/releases/latest/download/install.sh';
         const args = ['--proto', '=https', '--tlsv1.2', '-fsSL', url];
         const terminal = vscode.window.createTerminal({ name: 'Install Neura', cwd: folder?.uri.fsPath });
         terminal.show();

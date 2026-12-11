@@ -1,0 +1,38 @@
+let counter: int32 = 0;
+const Limit: int32 = 3;
+const split = func(total: int) -> (int, int) {
+    return (total / 2, total % 2);
+};
+
+const demo = func(width: int) -> int {
+    last text = "value";
+    last sign: string;
+    if (width < 0) {
+        sign = "negative";
+    } else {
+        sign = "not negative";
+    }
+    let a, b = 1, 2;
+    let id: int64, name: string = 7, "Ada";
+    last low, high: int;
+    let half, rest = split(width);
+    low, high = half - rest, half + rest;
+    a, b = b, a;
+    return low + high + a + b + text.byte_length + sign.byte_length + id as int;
+};
+
+let Shape = class (
+    export let area = func -> int => 0;
+);
+
+sealed let Square = class : Shape (
+    export override let area = func -> int => 4;
+);
+
+synchronized let Tally = class (
+    let count: int = 0;
+    export let add = func -> int {
+        count = count + 1;
+        return count;
+    };
+);

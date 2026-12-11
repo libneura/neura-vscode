@@ -5,7 +5,7 @@ Use **Neura for VS Code 0.3.0** with the **Neura 0.3.0 SDK**. The extension dele
 ## 1. Install the extension
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/) 1.100 or newer.
-2. Install the extension: from the Marketplace or Open VSX when it is published there, or download **`neura-vscode-0.3.0.vsix`** from the [extension's releases](https://github.com/Kayyo321/neura-vscode/releases) and choose **Extensions → … → Install from VSIX…**. From a terminal: `code --install-extension neura-vscode-0.3.0.vsix`.
+2. Install the extension: from the Marketplace or Open VSX when it is published there, or download **`neura-vscode-0.3.0.vsix`** from the [extension's releases](https://github.com/libneura/neura-vscode/releases) and choose **Extensions → … → Install from VSIX…**. From a terminal: `code --install-extension neura-vscode-0.3.0.vsix`.
 3. Run **Neura: Get Started** from the Command Palette.
 
 On **Windows**, install WSL 2 with a distribution such as Ubuntu 24.04 and Microsoft's **WSL** extension, then run **Neura: Reopen in WSL** and install the extension there. Neura runs inside WSL; there is no native Windows toolchain. For SSH or a container, install the extension and the SDK on that host.
@@ -15,7 +15,7 @@ On **Windows**, install WSL 2 with a distribution such as Ubuntu 24.04 and Micro
 Run **Neura: Install Toolchain** and leave the version empty for the latest release, or enter `0.3.0`. It runs the official installer in a visible terminal and installs under your home directory without `sudo`. The equivalent command, on Linux, macOS, or inside WSL:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -fsSL https://github.com/Kayyo321/neura/releases/latest/download/install.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/libneura/neura/releases/latest/download/install.sh | sh
 ```
 
 The installer installs **Neura-sdk**, which is what the editor needs. Neura 0.3.0 also ships **Neura-runtime**, which only runs images. If the status bar shows **Neura 0.3.0 (no SDK)**, the selected installation is runtime-only: run `neura update --components sdk,service` (or `--components sdk` when it has no service), then run **Neura: Refresh Toolchain**.
@@ -70,7 +70,7 @@ The language server checks a file in a project with the workspace folder as its 
 
 ## 4. Write Neura 0.3.0
 
-Highlighting covers the 0.3.0 language: grouped and defaulted parameters, named arguments, `=> set` constructors, records and `new with(...)` copies, interface properties, `get.virtual`/`get.override` accessors and `let.override`, static requirements, `derive json.Codec<...>`, `let.extension`/`let.extensions`, `match.is`, `any`, `?.`, `??`, postfix `?`, `!==`, `..=`, string chains, `defer`, `using`, generators with `yield`, `return ... unless`, `nameof`, `typeof`, `not`, character literals, interpolated strings `$"{value:>4}"`, tag groups `#[Final, Since("0.3.0")]`, class hooks, `static scope`, and `html`/`css` forms with HTML and CSS inside. Snippets start with `nra-` (for example `nra-record`, `nra-iterator`, `nra-match-is`, `nra-html`).
+Highlighting covers the 0.3.1 language: class and record headers, `implements`, `mut`, `synchronized`, `override let` and `| virtual get:` accessors, multiple declarations and assignment, `match` patterns and `is` bindings, `T?`, `List<T>`, `&T` and `&place`, byte and character literals, digit separators and numeric suffixes, `===`/`!==`, `spawn`/`scope`/`select`, import statements including `import c(...)`, `derive`, `law`/`proof`, `.Tag` and `.[...]` tags, `loop`, `return unless (guard) value;`, `with(...)` copies, `typeof`, `nameof`, and `html`/`css` forms with HTML and CSS inside. Spellings that 0.3.1 retired are marked `invalid.deprecated`. Snippets start with `nra-` (for example `nra-record`, `nra-iterator`, `nra-match-type`, `nra-html`).
 
 Hover, completion, signature help, rename and formatting come from the SDK's language server: completion offers argument labels, a record's fields inside `new with(source) { }`, and members after `?.`; hover shows defaults, records and generator types.
 

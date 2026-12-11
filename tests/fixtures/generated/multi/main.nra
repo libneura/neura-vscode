@@ -1,0 +1,11 @@
+import Std.Io.Console as console;
+import Std.Program as program;
+import Arithmetic as arithmetic;
+
+/// The application entry point.
+let App = module:program.Entry (
+    export override let main = func(args: string[]) -> program.ExitCode {
+        console.print_line("2 + 3 = " + arithmetic.add(2, 3).to_string());
+        return program.ExitCode.Ok;
+    };
+);

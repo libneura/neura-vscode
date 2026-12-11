@@ -1,0 +1,50 @@
+import * from Std.Collections.Map;
+
+const identity = func<T>(value: T) -> T => value;
+
+const bounded = func<T: Printable, U>(left: T, right: U) -> T => left;
+
+let Printable = interface ();
+
+const lists = func() -> int {
+    let numbers: List<int> = new([1, 2, 3]);
+    let nested: List<List<string>> = new();
+    let typed = new List<int>([4, 5]);
+    let grid: List<int>[] = [typed];
+    return numbers.length + nested.length + grid.length;
+};
+
+const tables = func(table: Map<string, int>, pairs: Map<string, List<int>>) -> int {
+    return table.size() + pairs.size();
+};
+
+const increment = func(value: &int) {
+    value += 1;
+};
+
+const swap = func(a: &int, b: &int) {
+    a, b = b, a;
+};
+
+const references = func() -> int {
+    let count: int = 10;
+    let other: int = 3;
+    let alias: &int = &count;
+    increment(&count);
+    increment(&alias);
+    swap(&count, &other);
+    alias = 20;
+    return count + other;
+};
+
+const Pair = record (let left: int, right: int);
+
+const bump = func(pair: &Pair) {
+    pair.left = pair.left + 1;
+};
+
+const components = func() -> int {
+    let items: List<Pair> = new([Pair(1, 2)]);
+    bump(&items[0]);
+    return items[0].left;
+};

@@ -1,0 +1,46 @@
+import Std.Concurrent.Channel as channels;
+import Std.Io.Console as console;
+
+const compute = func(n: int) -> int => n * 2;
+
+const fetch = func(id: int) -> int => id + 1;
+
+const drain = func(inbox: channels.Receiver<int>, spare: channels.Receiver<int>) {
+    select {
+        let first = inbox.receive() => {
+            console.print_line("inbox");
+        },
+        const second = spare.receive() => {
+            console.print_line("spare");
+        },
+        _ => {
+            console.print_line("nothing ready");
+        },
+    }
+};
+
+const work = func() -> int {
+    last total: int;
+    scope (group) {
+        last a = spawn compute(21);
+        last b = spawn fetch(1);
+        total = a.join() + b.join();
+    }
+    scope {
+        last c = spawn compute(1);
+        group_note(c.join());
+    }
+    return total;
+};
+
+const group_note = func(value: int) {
+    console.print_line(value.to_string());
+};
+
+synchronized let Guarded = class (
+    let count: int = 0;
+    export synchronized let add = func -> int {
+        count = count + 1;
+        return count;
+    };
+);

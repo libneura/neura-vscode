@@ -1,0 +1,9 @@
+import Std.Encoding.Json as json;
+
+const Mode = enum (Fast, Slow);
+const Account = record (id: uint64, label: string, mode: Mode = Mode.Fast);
+
+let AccountJson = derive json.Codec<Account> {
+    field Account.label: "display_name";
+    variant Mode.Slow: "slow";
+};
