@@ -5,7 +5,7 @@ Use **Neura for VS Code 0.3.0** with the **Neura 0.3.0 SDK**. The extension dele
 ## 1. Install the extension
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/) 1.100 or newer.
-2. Install the extension: from the Marketplace or Open VSX when it is published there, or download **`neura-vscode-0.3.0.vsix`** from the [extension's releases](https://github.com/Kayyo321/neura-vscode/releases) and choose **Extensions → … → Install from VSIX…**. From a terminal: `code --install-extension neura-vscode-0.3.0.vsix`.
+2. Install the extension: from the Marketplace or Open VSX when it is published there, or download **`neura-vscode-0.3.0.vsix`** from the [extension's releases](https://github.com/libneura/neura-vscode/releases) and choose **Extensions → … → Install from VSIX…**. From a terminal: `code --install-extension neura-vscode-0.3.0.vsix`.
 3. Run **Neura: Get Started** from the Command Palette.
 
 On **Windows**, install WSL 2 with a distribution such as Ubuntu 24.04 and Microsoft's **WSL** extension, then run **Neura: Reopen in WSL** and install the extension there. Neura runs inside WSL; there is no native Windows toolchain. For SSH or a container, install the extension and the SDK on that host.
@@ -15,7 +15,7 @@ On **Windows**, install WSL 2 with a distribution such as Ubuntu 24.04 and Micro
 Run **Neura: Install Toolchain** and leave the version empty for the latest release, or enter `0.3.0`. It runs the official installer in a visible terminal and installs under your home directory without `sudo`. The equivalent command, on Linux, macOS, or inside WSL:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -fsSL https://github.com/Kayyo321/neura/releases/latest/download/install.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://github.com/libneura/neura/releases/latest/download/install.sh | sh
 ```
 
 The installer installs **Neura-sdk**, which is what the editor needs. Neura 0.3.0 also ships **Neura-runtime**, which only runs images. If the status bar shows **Neura 0.3.0 (no SDK)**, the selected installation is runtime-only: run `neura update --components sdk,service` (or `--components sdk` when it has no service), then run **Neura: Refresh Toolchain**.
