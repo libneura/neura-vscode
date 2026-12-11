@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import { configuration, configuredTargets, resolvePath, ResolvedTarget } from './configuration';
 import { findProjects, ProjectTargetReference } from './projectTasks';
 import { projectTemplates, validProjectName } from './manifest';
+import { application, library, multiApplication, tests } from './templates';
 
 class ProjectItem extends vscode.TreeItem {
     projectTarget?: ProjectTargetReference;
@@ -66,39 +67,6 @@ function targetItem(target: ResolvedTarget): ProjectItem {
     item.contextValue = 'neuraTarget'; return item;
 }
 
-const application = `let console = import:Std.Io.Console;
-let program = import:Std.Program;
-
-/// The application entry point.
-let App = module:program.Entry (
-    export let.override main = func(args: string[]) -> program.ExitCode {
-        console.print_line("Hello, Neura!");
-        return program.ExitCode.Ok;
-    };
-);
-`;
-
-const library = `/// Small reusable arithmetic helpers.
-let Arithmetic = module (
-    /// Add two integers.
-    /// @param left The first value.
-    /// @param right The second value.
-    /// @return The sum.
-    export let add = func(left: int32, right: int32) -> int32 {
-        return left + right;
-    };
-);
-`;
-
-const tests = `let test = import:Std.Test;
-
-let ExampleTests = module (
-    export let test_addition = func() -> void {
-        test.assert_equal_int32(2, 1 + 1);
-    };
-);
-`;
-
 /** Runs `neura new <directory> --template <id> [--name <name>]` and reports whether it succeeded. */
 export type NewProjectTool = (directory: string, template: string, name: string | undefined) => Promise<{ code: number; message: string }>;
 
@@ -151,8 +119,7 @@ export async function createProject(newProject?: NewProjectTool): Promise<void> 
     if (template.templateId !== 'tests') { files['tests/example-tests.nra'] = tests; }
     if (template.templateId === 'multi') {
         files['src/arithmetic.nra'] = library;
-        files[sourceFile] = application.replace('let program =', 'let arithmetic = import:Arithmetic;\nlet program =')
-            .replace('console.print_line("Hello, Neura!");', 'console.println("2 + 3 = {}", arithmetic.add(2, 3));');
+        files[sourceFile] = multiApplication;
     }
     try {
         for (const [filename, contents] of Object.entries(files)) {

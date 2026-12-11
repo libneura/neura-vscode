@@ -1,0 +1,10 @@
+/// Small reusable arithmetic helpers.
+let Arithmetic = module (
+    /// Add two integers.
+    /// @param left The first value.
+    /// @param right The second value.
+    /// @return The sum.
+    export let add = func(left: int32, right: int32) -> int32 {
+        return left + right;
+    };
+);

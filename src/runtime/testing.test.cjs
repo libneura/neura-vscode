@@ -332,7 +332,7 @@ test('support files and test names in comments or strings are not standalone tes
   try {
     for (const contents of [
       '/// export let test_example = func() {};\nlet Helper = module ();',
-      'let description = "test_example = func()";\nlet test_helper = import:Helper;',
+      'let description = "test_example = func()";\nimport Helper as test_helper;',
       'let Helpers = module (export let assert_test_result = func() {};);',
     ]) {
       await fs.writeFile(h.filename, contents);

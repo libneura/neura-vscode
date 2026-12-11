@@ -1,0 +1,7 @@
+import Std.Test as test;
+
+let ExampleTests = module (
+    export let test_addition = func() -> void {
+        test.assert_equal_int32(2, 1 + 1);
+    };
+);
